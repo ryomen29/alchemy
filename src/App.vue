@@ -6,6 +6,8 @@ const activeFaq = ref(0)
 const sent = ref(false)
 const modal = ref(null)
 const form = ref({ name: '', email: '', company: '', message: '' })
+const emblemReady = ref(false)
+const emblemTarget = ref({ x: 0, y: 0 })
 
 const nav = [
   ['Home', '#home'], ['About Us', '#about'], ['Our Services', '#services'],
@@ -49,6 +51,16 @@ const projects = [
   ['SERUM 77', 'Simple, science-backed skincare made with quality ingredients.']
 ]
 let observer
+let emblemFrame
+const updateEmblemTarget = () => {
+  const heroArt = document.querySelector('.hero-art')
+  if (!heroArt) return
+  const rect = heroArt.getBoundingClientRect()
+  emblemTarget.value = {
+    x: rect.left + rect.width / 2 - window.innerWidth / 2,
+    y: rect.top + rect.height / 2 - window.innerHeight / 2
+  }
+}
 const scrollTo = (id) => {
   menuOpen.value = false
   document.querySelector(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -58,6 +70,11 @@ const submitForm = () => {
   form.value = { name: '', email: '', company: '', message: '' }
 }
 onMounted(() => {
+  updateEmblemTarget()
+  emblemFrame = requestAnimationFrame(() => {
+    emblemReady.value = true
+  })
+  window.addEventListener('resize', updateEmblemTarget)
   observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -68,14 +85,18 @@ onMounted(() => {
   }, { threshold: 0.12 })
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('resize', updateEmblemTarget)
+  if (emblemFrame) cancelAnimationFrame(emblemFrame)
+})
 </script>
 
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="{ 'emblem-ready': emblemReady }" :style="{ '--emblem-target-x': `${emblemTarget.x}px`, '--emblem-target-y': `${emblemTarget.y}px` }">
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="Alchemy Dev home" @click.prevent="scrollTo('#home')">
-        <span class="brand-mark">A</span><span class="brand-name">ALCHEMY<span>DEV</span></span>
+      <a class="brand header-brand" href="#home" aria-label="Alchemy Dev home" @click.prevent="scrollTo('#home')">
+        <img src="/img/logo.jpeg" alt="Alchemy Dev" width="345" height="70">
       </a>
       <button class="menu-toggle" aria-label="Toggle navigation" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen"><span></span><span></span></button>
       <nav :class="{ open: menuOpen }">
@@ -89,7 +110,43 @@ onBeforeUnmount(() => observer?.disconnect())
         <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
         <div class="hero-art" aria-hidden="true">
           <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-          <div class="alchemy-emblem"><span>A</span><i></i></div>
+        </div>
+        <div class="emblem-entrance" aria-hidden="true">
+            <div class="emblem-travel">
+              <div class="emblem-entrance-sparkles">
+                <i style="--x: -168px; --y: -132px; --size: 15px; --delay: .05s; --rotate: 18deg"></i>
+                <i style="--x: 154px; --y: -146px; --size: 10px; --delay: .18s; --rotate: -24deg"></i>
+                <i style="--x: 202px; --y: -28px; --size: 18px; --delay: .32s; --rotate: 32deg"></i>
+                <i style="--x: -210px; --y: 54px; --size: 11px; --delay: .46s; --rotate: -12deg"></i>
+                <i style="--x: 112px; --y: 174px; --size: 14px; --delay: .6s; --rotate: 42deg"></i>
+                <i style="--x: -126px; --y: 158px; --size: 9px; --delay: .24s; --rotate: -38deg"></i>
+                <i style="--x: 26px; --y: -208px; --size: 8px; --delay: .72s; --rotate: 12deg"></i>
+                <i style="--x: -36px; --y: 214px; --size: 13px; --delay: .42s; --rotate: -18deg"></i>
+                <i style="--x: 228px; --y: 92px; --size: 7px; --delay: .84s; --rotate: 26deg"></i>
+                <i style="--x: -226px; --y: -76px; --size: 12px; --delay: .68s; --rotate: -30deg"></i>
+                <i style="--x: 72px; --y: -184px; --size: 17px; --delay: .98s; --rotate: 48deg"></i>
+                <i style="--x: -82px; --y: 196px; --size: 8px; --delay: 1.1s; --rotate: -44deg"></i>
+              </div>
+              <div class="emblem-sparkles">
+                <i style="--x: -166px; --y: -116px; --size: 22px; --delay: 0s; --rotate: 18deg"></i>
+                <i style="--x: 148px; --y: -154px; --size: 14px; --delay: .12s; --rotate: -24deg"></i>
+                <i style="--x: 208px; --y: -30px; --size: 24px; --delay: .28s; --rotate: 32deg"></i>
+                <i style="--x: -206px; --y: 62px; --size: 16px; --delay: .38s; --rotate: -12deg"></i>
+                <i style="--x: 120px; --y: 170px; --size: 20px; --delay: .48s; --rotate: 42deg"></i>
+                <i style="--x: -118px; --y: 156px; --size: 13px; --delay: .2s; --rotate: -38deg"></i>
+                <i style="--x: 24px; --y: -208px; --size: 12px; --delay: .56s; --rotate: 12deg"></i>
+                <i style="--x: -32px; --y: 212px; --size: 18px; --delay: .34s; --rotate: -18deg"></i>
+                <i style="--x: 232px; --y: 102px; --size: 11px; --delay: .64s; --rotate: 26deg"></i>
+                <i style="--x: -232px; --y: -82px; --size: 17px; --delay: .52s; --rotate: -30deg"></i>
+                <i style="--x: 76px; --y: -188px; --size: 23px; --delay: .76s; --rotate: 48deg"></i>
+                <i style="--x: -86px; --y: 202px; --size: 12px; --delay: .82s; --rotate: -44deg"></i>
+                <i style="--x: 182px; --y: 144px; --size: 15px; --delay: .92s; --rotate: 18deg"></i>
+                <i style="--x: -178px; --y: -156px; --size: 21px; --delay: 1.02s; --rotate: -22deg"></i>
+                <i style="--x: 28px; --y: 226px; --size: 11px; --delay: 1.14s; --rotate: 35deg"></i>
+                <i style="--x: -18px; --y: -226px; --size: 16px; --delay: 1.24s; --rotate: -36deg"></i>
+              </div>
+              <div class="alchemy-emblem"><div class="emblem-spin"><img src="/img/emblem.png" alt="" width="600" height="483"></div></div>
+            </div>
         </div>
         <div class="hero-copy">
           <div class="eyebrow hero-intro"><b>BUSINESS</b><i>×</i><b>TECHNOLOGY</b><i>×</i><b>GROWTH</b></div>
@@ -127,7 +184,7 @@ onBeforeUnmount(() => observer?.disconnect())
             <p>Whether you need a custom platform, a growth engine, workflow automation, or an end to end GTM strategy, we create systems that turn ambitious ideas into operational success.</p>
             <a class="text-link" href="#services" @click.prevent="scrollTo('#services')">Discover what we do <span>↗</span></a>
           </div>
-          <div class="about-visual reveal"><div class="visual-frame"><div class="visual-sun"></div><div class="visual-grid"></div><div class="visual-letter">A</div><div class="visual-caption"><b>BUILT TO MOVE BUSINESS FORWARD</b><span>Strategy · Technology · Execution</span></div></div><div class="floating-chip">✦ &nbsp; Ideas into impact</div></div>
+          <div class="about-visual reveal"><div class="visual-frame"><div class="visual-sun"></div><div class="visual-grid"></div><img class="visual-emblem" src="/img/emblem.png" alt="" width="600" height="483"><div class="visual-caption"><b>BUILT TO MOVE BUSINESS FORWARD</b><span>Strategy · Technology · Execution</span></div></div><div class="floating-chip">✦ &nbsp; Ideas into impact</div></div>
         </div>
       </section>
 
@@ -159,7 +216,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <div class="difference-heading reveal"><h2>What Makes Us Different?<br><em>We Build. We Execute. We Deliver.</em></h2><p>Most consultants stop at recommendations. We go further by building and implementing the systems that actually power growth.</p></div>
         <div class="difference-grid"><div class="reason-list">
           <article v-for="(reason, i) in reasons" :key="reason[0]" class="reason reveal" :style="{ '--delay': `${i * 70}ms` }"><span class="check">✓</span><div><h3>{{ reason[0] }}</h3><p>{{ reason[1] }}</p></div></article>
-        </div><div class="focus-card reveal"><div class="focus-orbit"></div><div class="focus-core">A</div><span class="focus-label">EXECUTION IN FOCUS</span><p>Strategy is only the beginning.<br><b>Execution creates impact.</b></p></div></div>
+        </div><div class="focus-card reveal"><div class="focus-orbit"></div><img class="focus-core" src="/img/emblem.png" alt="" width="600" height="483"><span class="focus-label">EXECUTION IN FOCUS</span><p>Strategy is only the beginning.<br><b>Execution creates impact.</b></p></div></div>
       </section>
 
       <section class="impact-section section-pad">
@@ -186,7 +243,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <section class="closing-section"><div class="closing-glow"></div><div class="section-kicker reveal"><span></span> YOUR NEXT CHAPTER STARTS HERE</div><h2 class="reveal">We Are Ready To Work With You.<br><em>Let's Build Something Great Together.</em></h2><p class="reveal">Modern businesses need more than advice. They need systems that drive growth, automate operations, and create competitive advantages. Let's build the infrastructure that moves your business forward.</p><a class="gradient-button large reveal" href="#contact" @click.prevent="scrollTo('#contact')">Get In Touch <span>↗</span></a></section>
     </main>
 
-    <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">A</span><span class="brand-name">ALCHEMY<span>DEV</span></span></a><p>Technology driven business solutions built to scale smarter, automate faster, and drive real growth.</p></div><div class="footer-column"><b>USEFUL LINKS</b><a v-for="item in nav.slice(1)" :key="item[0]" :href="item[1]" @click.prevent="scrollTo(item[1])">{{ item[0] }}</a></div><div class="footer-column"><b>LEGAL</b><a href="#contact">Privacy Policy</a><a href="#contact">Terms & Condition</a></div><div class="footer-column"><b>GET IN TOUCH</b><a href="mailto:team@alchemydev.io">team@alchemydev.io</a><b class="find-us">FIND US</b><div class="socials"><a href="#contact">f</a><a href="#contact">𝕏</a><a href="#contact">in</a><a href="#contact">▶</a></div></div></div><div class="footer-bottom"><span>© 2026 Alchemy Dev. All rights reserved.</span><a href="#home" @click.prevent="scrollTo('#home')">Back to top ↑</a></div></footer>
+    <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="#home"><img class="footer-brand-mark" src="/img/emblem.png" alt="" width="600" height="483"><span class="brand-name">ALCHEMY<span>DEV</span></span></a><p>Technology driven business solutions built to scale smarter, automate faster, and drive real growth.</p></div><div class="footer-column"><b>USEFUL LINKS</b><a v-for="item in nav.slice(1)" :key="item[0]" :href="item[1]" @click.prevent="scrollTo(item[1])">{{ item[0] }}</a></div><div class="footer-column"><b>LEGAL</b><a href="#contact">Privacy Policy</a><a href="#contact">Terms & Condition</a></div><div class="footer-column"><b>GET IN TOUCH</b><a href="mailto:team@alchemydev.io">team@alchemydev.io</a><b class="find-us">FIND US</b><div class="socials"><a href="#contact">f</a><a href="#contact">𝕏</a><a href="#contact">in</a><a href="#contact">▶</a></div></div></div><div class="footer-bottom"><span>© 2026 Alchemy Dev. All rights reserved.</span><a href="#home" @click.prevent="scrollTo('#home')">Back to top ↑</a></div></footer>
 
     <Transition name="modal"><div v-if="modal" class="modal-backdrop" @click.self="modal = null"><div class="detail-modal"><button class="modal-close" @click="modal = null">×</button><span class="service-icon">{{ modal.icon || '✦' }}</span><h2>{{ modal.title }}</h2><p>{{ modal.body }}</p><a class="gradient-button" href="#contact" @click.prevent="modal = null; scrollTo('#contact')">Let's Talk <span>↗</span></a></div></div></Transition>
   </div>
