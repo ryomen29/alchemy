@@ -112,41 +112,9 @@ onBeforeUnmount(() => {
           <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
         </div>
         <div class="emblem-entrance" aria-hidden="true">
-            <div class="emblem-travel">
-              <div class="emblem-entrance-sparkles">
-                <i style="--x: -168px; --y: -132px; --size: 15px; --delay: .05s; --rotate: 18deg"></i>
-                <i style="--x: 154px; --y: -146px; --size: 10px; --delay: .18s; --rotate: -24deg"></i>
-                <i style="--x: 202px; --y: -28px; --size: 18px; --delay: .32s; --rotate: 32deg"></i>
-                <i style="--x: -210px; --y: 54px; --size: 11px; --delay: .46s; --rotate: -12deg"></i>
-                <i style="--x: 112px; --y: 174px; --size: 14px; --delay: .6s; --rotate: 42deg"></i>
-                <i style="--x: -126px; --y: 158px; --size: 9px; --delay: .24s; --rotate: -38deg"></i>
-                <i style="--x: 26px; --y: -208px; --size: 8px; --delay: .72s; --rotate: 12deg"></i>
-                <i style="--x: -36px; --y: 214px; --size: 13px; --delay: .42s; --rotate: -18deg"></i>
-                <i style="--x: 228px; --y: 92px; --size: 7px; --delay: .84s; --rotate: 26deg"></i>
-                <i style="--x: -226px; --y: -76px; --size: 12px; --delay: .68s; --rotate: -30deg"></i>
-                <i style="--x: 72px; --y: -184px; --size: 17px; --delay: .98s; --rotate: 48deg"></i>
-                <i style="--x: -82px; --y: 196px; --size: 8px; --delay: 1.1s; --rotate: -44deg"></i>
-              </div>
-              <div class="emblem-sparkles">
-                <i style="--x: -166px; --y: -116px; --size: 22px; --delay: 0s; --rotate: 18deg"></i>
-                <i style="--x: 148px; --y: -154px; --size: 14px; --delay: .12s; --rotate: -24deg"></i>
-                <i style="--x: 208px; --y: -30px; --size: 24px; --delay: .28s; --rotate: 32deg"></i>
-                <i style="--x: -206px; --y: 62px; --size: 16px; --delay: .38s; --rotate: -12deg"></i>
-                <i style="--x: 120px; --y: 170px; --size: 20px; --delay: .48s; --rotate: 42deg"></i>
-                <i style="--x: -118px; --y: 156px; --size: 13px; --delay: .2s; --rotate: -38deg"></i>
-                <i style="--x: 24px; --y: -208px; --size: 12px; --delay: .56s; --rotate: 12deg"></i>
-                <i style="--x: -32px; --y: 212px; --size: 18px; --delay: .34s; --rotate: -18deg"></i>
-                <i style="--x: 232px; --y: 102px; --size: 11px; --delay: .64s; --rotate: 26deg"></i>
-                <i style="--x: -232px; --y: -82px; --size: 17px; --delay: .52s; --rotate: -30deg"></i>
-                <i style="--x: 76px; --y: -188px; --size: 23px; --delay: .76s; --rotate: 48deg"></i>
-                <i style="--x: -86px; --y: 202px; --size: 12px; --delay: .82s; --rotate: -44deg"></i>
-                <i style="--x: 182px; --y: 144px; --size: 15px; --delay: .92s; --rotate: 18deg"></i>
-                <i style="--x: -178px; --y: -156px; --size: 21px; --delay: 1.02s; --rotate: -22deg"></i>
-                <i style="--x: 28px; --y: 226px; --size: 11px; --delay: 1.14s; --rotate: 35deg"></i>
-                <i style="--x: -18px; --y: -226px; --size: 16px; --delay: 1.24s; --rotate: -36deg"></i>
-              </div>
-              <div class="alchemy-emblem"><div class="emblem-spin"><img src="/img/emblem.png" alt="" width="600" height="483"></div></div>
-            </div>
+          <div class="emblem-travel">
+            <div class="alchemy-emblem"><img src="/img/emblem.png" alt="" width="600" height="483"></div>
+          </div>
         </div>
         <div class="hero-copy">
           <div class="eyebrow hero-intro"><b>BUSINESS</b><i>×</i><b>TECHNOLOGY</b><i>×</i><b>GROWTH</b></div>
