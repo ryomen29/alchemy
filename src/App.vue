@@ -57,7 +57,7 @@ const updateEmblemTarget = () => {
   if (!heroArt) return
   const rect = heroArt.getBoundingClientRect()
   emblemTarget.value = {
-    x: rect.left + rect.width / 2 - window.innerWidth / 2,
+    x: rect.left + rect.width / 2 - document.documentElement.clientWidth / 2,
     y: rect.top + rect.height / 2 - window.innerHeight / 2
   }
 }
