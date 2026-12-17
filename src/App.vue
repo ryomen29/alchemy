@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { AnimatePresence, motion } from 'motion-v'
 
 const menuOpen = ref(false)
 const activeFaq = ref(0)
@@ -8,6 +9,10 @@ const modal = ref(null)
 const form = ref({ name: '', email: '', company: '', message: '' })
 const emblemReady = ref(false)
 const emblemTarget = ref({ x: 0, y: 0 })
+const selectedPartner = ref(null)
+const partnersEntrance = ref(false)
+const reducedMotion = ref(false)
+const partnerStartY = ref(-240)
 
 const nav = [
   ['Home', '#home'], ['About Us', '#about'], ['Our Services', '#services'],
@@ -43,15 +48,85 @@ const faqs = [
 ]
 const brands = ['JAVALAVA', 'HYDROBOOST', 'CALM FURRY FRIENDS', 'LYALL PROPERTY', 'OBSIDIAN', 'SERUM 77']
 const projects = [
-  ['JAVALAVA', 'Premium cold-brew liqueur with a spark of creativity.'],
-  ['HYDROBOOST', 'Electrolyte and adaptogen gummies built for active recovery.'],
-  ['CALM FURRY FRIENDS', 'Planning and operational support for growing businesses.'],
-  ['Lyall Property', 'Property care and specialist services in the Catskills region.'],
-  ['Obsidian', 'A new approach to market intelligence and structural insight.'],
-  ['SERUM 77', 'Simple, science-backed skincare made with quality ingredients.']
+  {
+    name: 'JAVALAVA',
+    image: '/img/JAVALA.jpeg',
+    layoutId: 'partner-javalava',
+    description: 'Java Lava is a premium cold-brew liqueur born from the volcanic soils where the finest coffee on earth is grown. Every bottle carries the warmth of the tropics — and a spark of creativity meant to flow into everything you make'
+  },
+  {
+    name: 'HYDROBOOST',
+    image: '/img/HYDROBOOST.jpeg',
+    layoutId: 'partner-hydroboost',
+    description: 'Lemon lime gummies packed with electrolytes and adaptogens — built for pre-workout, intra-session, and recovery when bottles and scoops slow you down'
+  },
+  {
+    name: 'CALM FURRY FRIENDS',
+    image: '/img/CALM FURRY.jpeg',
+    layoutId: 'partner-calm-furry',
+    description: "Helping all businesses in terms of planning, organizing, controlling and monitoring the organization's financial resources to achieve goals future."
+  },
+  {
+    name: 'Lyall Property',
+    image: '/img/LYALL.jpeg',
+    layoutId: 'partner-lyall',
+    description: 'For years, Lyall Property Care LLC has been the go to tree specialist in Woodstock and the surrounding Catskills region. Known for deep understanding of local arboriculture, a safety first approach, and immaculate cleanups, we treat every property like our own.'
+  },
+  {
+    name: 'Obsidian',
+    image: '/img/OBSIDIAN.jpeg',
+    layoutId: 'partner-obsidian',
+    description: 'Moving beyond passive indexing. We capture alpha by mathematically pricing human emotion and structural market inefficiencies.'
+  },
+  {
+    name: 'SERUM 77',
+    image: '/img/SERUM.jpeg',
+    layoutId: 'partner-serum',
+    description: 'At Serum 72, we believe great skincare should be effective, simple, and science-backed. Formulated and manufactured by Native Ceuticals with high-quality ingredients — skincare you can trust, every day'
+  }
 ]
 let observer
+let partnersObserver
 let emblemFrame
+let downwardUserScroll = false
+let lastScrollY = 0
+const closePartner = () => {
+  selectedPartner.value = null
+}
+const openPartner = (project) => {
+  selectedPartner.value = project
+}
+const handlePartnerKeydown = (event) => {
+  if (event.key === 'PageDown' || event.key === 'ArrowDown' || event.key === ' ') {
+    downwardUserScroll = true
+  }
+  if (event.key === 'Escape' && selectedPartner.value) closePartner()
+}
+const updatePartnerStartY = () => {
+  partnerStartY.value = window.innerWidth < 520 ? -180 : -240
+}
+const handlePartnerWheel = (event) => {
+  if (event.deltaY > 0) downwardUserScroll = true
+}
+const handlePartnerTouchMove = () => {
+  downwardUserScroll = true
+}
+const triggerPartnersEntranceOnScroll = () => {
+  const currentScrollY = window.scrollY
+  if (currentScrollY > lastScrollY) downwardUserScroll = true
+  lastScrollY = currentScrollY
+  if (partnersEntrance.value) return
+  const heading = document.querySelector('.brands-heading')
+  if (!heading) return
+  const rect = heading.getBoundingClientRect()
+  if (downwardUserScroll && rect.top < window.innerHeight * 0.58 && rect.bottom > 80) {
+    partnersEntrance.value = true
+    partnersObserver?.disconnect()
+  }
+}
+watch(selectedPartner, (partner) => {
+  document.body.style.overflow = partner ? 'hidden' : ''
+})
 const updateEmblemTarget = () => {
   const heroArt = document.querySelector('.hero-art')
   if (!heroArt) return
@@ -71,10 +146,30 @@ const submitForm = () => {
 }
 onMounted(() => {
   updateEmblemTarget()
+  lastScrollY = window.scrollY
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  reducedMotion.value = motionQuery.matches
+  partnerStartY.value = window.innerWidth < 520 ? -180 : -240
   emblemFrame = requestAnimationFrame(() => {
     emblemReady.value = true
   })
   window.addEventListener('resize', updateEmblemTarget)
+  window.addEventListener('resize', updatePartnerStartY)
+  window.addEventListener('keydown', handlePartnerKeydown)
+  window.addEventListener('wheel', handlePartnerWheel, { passive: true })
+  window.addEventListener('touchmove', handlePartnerTouchMove, { passive: true })
+  window.addEventListener('scroll', triggerPartnersEntranceOnScroll, { passive: true })
+  partnersObserver = new IntersectionObserver(entries => {
+    const entry = entries[0]
+    const rect = entry?.boundingClientRect
+    const genuinelyVisible = rect && rect.top < window.innerHeight * 0.58 && rect.bottom > 80
+    if (downwardUserScroll && entry?.isIntersecting && genuinelyVisible) {
+      partnersEntrance.value = true
+      partnersObserver.disconnect()
+    }
+  }, { threshold: 0.35, rootMargin: '0px 0px -12% 0px' })
+  const partnersHeading = document.querySelector('.brands-heading')
+  if (partnersHeading) partnersObserver.observe(partnersHeading)
   observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -87,7 +182,14 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
+  partnersObserver?.disconnect()
   window.removeEventListener('resize', updateEmblemTarget)
+  window.removeEventListener('resize', updatePartnerStartY)
+  window.removeEventListener('keydown', handlePartnerKeydown)
+  window.removeEventListener('wheel', handlePartnerWheel)
+  window.removeEventListener('touchmove', handlePartnerTouchMove)
+  window.removeEventListener('scroll', triggerPartnersEntranceOnScroll)
+  document.body.style.overflow = ''
   if (emblemFrame) cancelAnimationFrame(emblemFrame)
 })
 </script>
@@ -172,10 +274,35 @@ onBeforeUnmount(() => {
         <div class="brands-heading reveal"><h2>Some of the brands<br><em>we have worked with.</em></h2><p>A selection of brands we've had the pleasure of working with, building meaningful partnerships and delivering impactful digital solutions.</p></div>
         <div class="brand-cloud reveal"><span v-for="brand in brands" :key="brand">{{ brand }}</span></div>
         <div class="project-grid">
-          <article v-for="(project, i) in projects" :key="project[0]" class="project-card reveal" :style="{ '--delay': `${i * 60}ms` }">
-            <div class="project-art" :class="`project-art-${i+1}`"><span>{{ project[0].slice(0, 1) }}</span><i>✳</i></div>
-            <div class="project-meta"><h3>{{ project[0] }}</h3><p>{{ project[1] }}</p></div>
-          </article>
+          <motion.div
+            v-for="(project, i) in projects"
+            :key="project.layoutId"
+            class="project-card-slot"
+            :initial="reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: partnerStartY }"
+            :animate="partnersEntrance ? { opacity: 1, y: 0 } : (reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: partnerStartY })"
+            :transition="reducedMotion
+              ? { duration: 0.12 }
+            : { type: 'spring', stiffness: 115, damping: 14, mass: 1.05, delay: 0.24 + i * 0.22 }"
+          >
+            <motion.button
+              type="button"
+              class="project-card"
+              :aria-label="`View details for ${project.name}`"
+              @click="openPartner(project)"
+            >
+              <div class="project-art">
+                <motion.img
+                  :layout-id="project.layoutId"
+                  :src="project.image"
+                  :alt="project.name"
+                  class="partner-card-image"
+                  :transition="{ type: 'spring', stiffness: 260, damping: 28 }"
+                >
+                </motion.img>
+              </div>
+              <div class="project-meta"><h3>{{ project.name }}</h3><span>View partner <b>↗</b></span></div>
+            </motion.button>
+          </motion.div>
         </div>
       </section>
 
@@ -212,6 +339,48 @@ onBeforeUnmount(() => {
     </main>
 
     <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="#home"><img class="footer-brand-mark" src="/img/emblem.png" alt="" width="600" height="483"><span class="brand-name">ALCHEMY<span>DEV</span></span></a><p>Technology driven business solutions built to scale smarter, automate faster, and drive real growth.</p></div><div class="footer-column"><b>USEFUL LINKS</b><a v-for="item in nav.slice(1)" :key="item[0]" :href="item[1]" @click.prevent="scrollTo(item[1])">{{ item[0] }}</a></div><div class="footer-column"><b>LEGAL</b><a href="#contact">Privacy Policy</a><a href="#contact">Terms & Condition</a></div><div class="footer-column"><b>GET IN TOUCH</b><a href="mailto:team@alchemydev.io">team@alchemydev.io</a><b class="find-us">FIND US</b><div class="socials"><a href="#contact">f</a><a href="#contact">𝕏</a><a href="#contact">in</a><a href="#contact">▶</a></div></div></div><div class="footer-bottom"><span>© 2026 Alchemy Dev. All rights reserved.</span><a href="#home" @click.prevent="scrollTo('#home')">Back to top ↑</a></div></footer>
+
+    <AnimatePresence>
+      <motion.div
+        v-if="selectedPartner"
+        key="partner-detail"
+        class="partner-detail-backdrop"
+        :initial="{ opacity: 0 }"
+        :animate="{ opacity: 1 }"
+        :exit="{ opacity: 0 }"
+        :transition="{ duration: 0.28 }"
+        role="presentation"
+        @click.self="closePartner"
+      >
+        <motion.article
+          class="partner-detail"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="`partner-title-${selectedPartner.layoutId}`"
+          :initial="{ opacity: 0, scale: 0.96, y: 18 }"
+          :animate="{ opacity: 1, scale: 1, y: 0 }"
+          :exit="{ opacity: 0, scale: 0.98, y: 10 }"
+          :transition="{ type: 'spring', stiffness: 260, damping: 28 }"
+        >
+          <button class="partner-detail-close" type="button" aria-label="Close partner details" @click="closePartner">
+            <span aria-hidden="true">×</span>
+          </button>
+          <motion.img
+            :layout-id="selectedPartner.layoutId"
+            :src="selectedPartner.image"
+            :alt="selectedPartner.name"
+            class="partner-detail-image"
+            :transition="{ type: 'spring', stiffness: 260, damping: 28 }"
+          >
+          </motion.img>
+          <div class="partner-detail-copy">
+            <div class="section-kicker"><span></span> SELECTED PARTNER</div>
+            <h2 :id="`partner-title-${selectedPartner.layoutId}`">{{ selectedPartner.name }}</h2>
+            <p>{{ selectedPartner.description }}</p>
+          </div>
+        </motion.article>
+      </motion.div>
+    </AnimatePresence>
 
     <Transition name="modal"><div v-if="modal" class="modal-backdrop" @click.self="modal = null"><div class="detail-modal"><button class="modal-close" @click="modal = null">×</button><span class="service-icon">{{ modal.icon || '✦' }}</span><h2>{{ modal.title }}</h2><p>{{ modal.body }}</p><a class="gradient-button" href="#contact" @click.prevent="modal = null; scrollTo('#contact')">Let's Talk <span>↗</span></a></div></div></Transition>
   </div>

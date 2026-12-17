@@ -797,16 +797,32 @@ a {
   margin-top: 35px;
 }
 
+.project-card-slot {
+  min-width: 0;
+  will-change: transform, opacity;
+}
+
 .project-card {
+  width: 100%;
   border: 1px solid #ffffff14;
   border-radius: 13px;
   overflow: hidden;
   background: #ffffff05;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
   transition: transform .3s;
 }
 
 .project-card:hover {
   transform: translateY(-5px);
+}
+
+.project-card:focus-visible {
+  outline: 2px solid #00d4ff;
+  outline-offset: 4px;
 }
 
 .project-art {
@@ -815,53 +831,15 @@ a {
   place-items: center;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 50%,#00d4ff55,#111632 65%);
+  background: radial-gradient(circle at 50% 50%,#252a52,#0d1025 72%);
 }
 
-.project-art:before {
-  content: "";
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  border: 1px solid #ffffff28;
-  border-radius: 50%;
-  box-shadow: 0 0 0 25px #ffffff05,0 0 0 50px #ffffff04;
-}
-
-.project-art span {
-  font-size: 68px;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 0 24px #00d4ff;
-  z-index: 1;
-}
-
-.project-art i {
-  position: absolute;
-  right: 24px;
-  top: 20px;
-  color: #00d4ff;
-  font-size: 26px;
-}
-
-.project-art-2 {
-  background: radial-gradient(circle,#7b2b78,#11142b 68%);
-}
-
-.project-art-3 {
-  background: radial-gradient(circle,#25604f,#11142b 68%);
-}
-
-.project-art-4 {
-  background: radial-gradient(circle,#a06a42,#11142b 68%);
-}
-
-.project-art-5 {
-  background: radial-gradient(circle,#535a8c,#11142b 68%);
-}
-
-.project-art-6 {
-  background: radial-gradient(circle,#9b547b,#11142b 68%);
+.partner-card-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
 }
 
 .project-meta {
@@ -872,6 +850,19 @@ a {
   margin: 0 0 7px;
   font-size: 13px;
   letter-spacing: 1px;
+}
+
+.project-meta span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff78;
+  font-size: 12px;
+}
+
+.project-meta span b {
+  color: #00d4ff;
+  font-size: 16px;
 }
 
 .project-meta p {
@@ -1405,6 +1396,93 @@ a {
 
 /* Modal and reveal transitions */
 
+.partner-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px,4vw,48px);
+  background: #03040cd9;
+  backdrop-filter: blur(16px);
+  overflow: auto;
+}
+
+.partner-detail {
+  width: min(980px,100%);
+  max-height: calc(100vh - 32px);
+  display: grid;
+  grid-template-columns: minmax(0,1.12fr) minmax(280px,.88fr);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  background: linear-gradient(145deg,#11152f,#090b1d);
+  box-shadow: 0 36px 120px #000b;
+}
+
+.partner-detail-close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 16px;
+  border: 1px solid #ffffff28;
+  border-radius: 50%;
+  background: #07091ad9;
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+
+.partner-detail-close:hover {
+  background: #171b3b;
+  transform: rotate(5deg);
+}
+
+.partner-detail-close:focus-visible {
+  outline: 2px solid #00d4ff;
+  outline-offset: 3px;
+}
+
+.partner-detail-image {
+  width: 100%;
+  min-height: 520px;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  background: radial-gradient(circle at 50% 50%,#252a52,#0d1025 72%);
+}
+
+.partner-detail-copy {
+  align-self: center;
+  padding: 64px 46px 64px 38px;
+}
+
+.partner-detail-copy .section-kicker {
+  margin-bottom: 20px;
+}
+
+.partner-detail-copy h2 {
+  margin: 0 0 18px;
+  font-size: clamp(34px,4vw,54px);
+  line-height: 1.05;
+}
+
+.partner-detail-copy p {
+  max-width: 390px;
+  margin: 0;
+  color: #ffffffb8;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1785,6 +1863,34 @@ a {
 
   .footer-brand {
     grid-column: 1/-1;
+  }
+}
+
+@media (max-width:760px) {
+  .partner-detail-backdrop {
+    align-items: start;
+  }
+
+  .partner-detail {
+    max-height: none;
+    grid-template-columns: 1fr;
+  }
+
+  .partner-detail-image {
+    min-height: 280px;
+    max-height: 42vh;
+  }
+
+  .partner-detail-copy {
+    padding: 30px 24px 34px;
+  }
+
+  .partner-detail-copy h2 {
+    font-size: clamp(30px,9vw,44px);
+  }
+
+  .partner-detail-copy p {
+    font-size: 14px;
   }
 }
 
