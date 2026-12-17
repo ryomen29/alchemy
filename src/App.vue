@@ -7,7 +7,8 @@ const sent = ref(false)
 const modal = ref(null)
 const form = ref({ name: '', email: '', company: '', message: '' })
 const emblemReady = ref(false)
-const emblemTarget = ref({ x: 0, y: 0 })
+const emblemCanvas = ref(null)
+const emblemImage = ref(null)
 
 const nav = [
   ['Home', '#home'], ['About Us', '#about'], ['Our Services', '#services'],
@@ -51,15 +52,88 @@ const projects = [
   ['SERUM 77', 'Simple, science-backed skincare made with quality ingredients.']
 ]
 let observer
-let emblemFrame
-const updateEmblemTarget = () => {
-  const heroArt = document.querySelector('.hero-art')
-  if (!heroArt) return
-  const rect = heroArt.getBoundingClientRect()
-  emblemTarget.value = {
-    x: rect.left + rect.width / 2 - window.innerWidth / 2,
-    y: rect.top + rect.height / 2 - window.innerHeight / 2
+let particlesFrame
+let emblemAnimationStarted = false
+const startEmblemAnimation = () => {
+  if (emblemAnimationStarted) return
+  const image = emblemImage.value
+  const canvas = emblemCanvas.value
+  const context = canvas?.getContext('2d')
+  if (!image?.complete || !image.naturalWidth || !canvas) return
+  if (!context) {
+    console.error('Unable to create the emblem particle canvas.')
+    return
   }
+  emblemAnimationStarted = true
+  emblemReady.value = true
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const source = document.createElement('canvas')
+  source.width = image.naturalWidth
+  source.height = image.naturalHeight
+  const sourceContext = source.getContext('2d', { willReadFrequently: true })
+  if (!sourceContext) {
+    console.error('Unable to prepare the emblem particle animation.')
+    return
+  }
+  sourceContext.drawImage(image, 0, 0)
+  const pixels = sourceContext.getImageData(0, 0, source.width, source.height).data
+  const step = window.matchMedia('(max-width: 520px)').matches ? 14
+    : window.matchMedia('(max-width: 800px)').matches ? 11 : 8
+  const particles = []
+
+  for (let y = 0; y < source.height; y += step) {
+    for (let x = 0; x < source.width; x += step) {
+      const index = (y * source.width + x) * 4
+      if (pixels[index + 3] < 100) continue
+      const angle = Math.random() * Math.PI * 2
+      const distance = Math.random() * Math.min(source.width, source.height) * 0.31
+      particles.push({
+        x: source.width / 2 + Math.cos(angle) * distance,
+        y: source.height / 2 + Math.sin(angle) * distance,
+        targetX: x,
+        targetY: y,
+        angle,
+        color: `rgb(${pixels[index]},${pixels[index + 1]},${pixels[index + 2]})`
+      })
+    }
+  }
+
+  const startedAt = performance.now()
+  const drawParticles = (now) => {
+    const elapsed = (now - startedAt) / 1000
+    const progress = Math.min(1, elapsed / 3.2)
+    const eased = progress * progress * (3 - 2 * progress)
+    const fadeIn = Math.min(1, elapsed / 0.35)
+    const fadeOut = Math.max(0, 1 - Math.max(0, (elapsed - 2.65) / 0.55))
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.globalAlpha = fadeIn * fadeOut
+    context.shadowColor = '#54dcff'
+    context.shadowBlur = 7
+
+    particles.forEach(particle => {
+      const swirl = (1 - eased) * 42
+      const angle = particle.angle + elapsed * 4.2
+      const x = particle.x + (particle.targetX - particle.x) * eased + Math.cos(angle) * swirl
+      const y = particle.y + (particle.targetY - particle.y) * eased + Math.sin(angle) * swirl
+      context.fillStyle = particle.color
+      context.beginPath()
+      context.arc(x, y, 1.8, 0, Math.PI * 2)
+      context.fill()
+    })
+    context.shadowBlur = 0
+    context.globalAlpha = 1
+
+    if (elapsed < 3.2) {
+      particlesFrame = requestAnimationFrame(drawParticles)
+    } else {
+      context.clearRect(0, 0, canvas.width, canvas.height)
+    }
+  }
+  particlesFrame = requestAnimationFrame(drawParticles)
 }
 const scrollTo = (id) => {
   menuOpen.value = false
@@ -70,11 +144,7 @@ const submitForm = () => {
   form.value = { name: '', email: '', company: '', message: '' }
 }
 onMounted(() => {
-  updateEmblemTarget()
-  emblemFrame = requestAnimationFrame(() => {
-    emblemReady.value = true
-  })
-  window.addEventListener('resize', updateEmblemTarget)
+  if (emblemImage.value?.complete) startEmblemAnimation()
   observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -87,13 +157,12 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
-  window.removeEventListener('resize', updateEmblemTarget)
-  if (emblemFrame) cancelAnimationFrame(emblemFrame)
+  if (particlesFrame) cancelAnimationFrame(particlesFrame)
 })
 </script>
 
 <template>
-  <div class="site-shell" :class="{ 'emblem-ready': emblemReady }" :style="{ '--emblem-target-x': `${emblemTarget.x}px`, '--emblem-target-y': `${emblemTarget.y}px` }">
+  <div class="site-shell" :class="{ 'emblem-ready': emblemReady }">
     <header class="site-header">
       <a class="brand header-brand" href="#home" aria-label="Alchemy Dev home" @click.prevent="scrollTo('#home')">
         <img src="/img/logo.jpeg" alt="Alchemy Dev" width="345" height="70">
@@ -113,7 +182,12 @@ onBeforeUnmount(() => {
         </div>
         <div class="emblem-entrance" aria-hidden="true">
           <div class="emblem-travel">
-            <div class="alchemy-emblem"><img src="/img/emblem.png" alt="" width="600" height="483"></div>
+            <div class="alchemy-emblem">
+              <div class="emblem-material">
+                <canvas ref="emblemCanvas" class="emblem-particles"></canvas>
+                <img ref="emblemImage" src="/img/emblem.png" alt="" width="600" height="483" @load="startEmblemAnimation">
+              </div>
+            </div>
           </div>
         </div>
         <div class="hero-copy">

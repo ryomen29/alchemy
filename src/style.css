@@ -235,44 +235,72 @@ a {
   position: absolute;
   right: 4.7%;
   top: 120px;
-  width: min(48vw,650px);
+  width: min(50vw,700px);
   height: 650px;
-  z-index: 8;
+  z-index: 1;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
 
 .emblem-travel {
-  width: 520px;
-  height: 500px;
+  width: 600px;
+  height: 560px;
   position: relative;
   display: grid;
   place-items: center;
-  opacity: 0;
-  transform-origin: 50% 50%;
-  will-change: transform,opacity;
-}
-
-.emblem-ready .emblem-travel {
-  animation: emblemEntrance 4s cubic-bezier(.22,.72,.18,1) both;
 }
 
 .alchemy-emblem {
-  width: 520px;
-  height: 500px;
+  width: 600px;
+  height: 560px;
   display: grid;
   place-items: center;
   position: relative;
-  animation: emblemBounce 4.8s cubic-bezier(.22,.72,.28,1) 4s infinite;
+  will-change: transform;
 }
 
-.alchemy-emblem img {
+.emblem-ready .alchemy-emblem {
+  animation: emblemBounce 3.2s cubic-bezier(.3,.08,.28,1) 3.6s infinite;
+}
+
+.emblem-material {
+  --emblem-zoom: 1.3;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.emblem-material img,.emblem-particles {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.emblem-material img {
+  opacity: 0;
   filter: drop-shadow(0 0 16px #00d4ff55) drop-shadow(0 18px 34px #8b2fc966);
+}
+
+.emblem-particles {
+  opacity: 0;
+}
+
+.emblem-ready .emblem-material {
+  animation: emblemZoom 3.6s cubic-bezier(.2,.72,.2,1) both;
+}
+
+.emblem-ready .emblem-material img {
+  animation: emblemSolidify 3.6s ease both;
+}
+
+.emblem-ready .emblem-particles {
+  animation: particleFade 3.6s ease both;
 }
 
 .hero-copy {
@@ -1494,51 +1522,40 @@ a {
   }
 }
 
-@keyframes emblemEntrance {
+@keyframes emblemZoom {
   0% {
-    opacity: 0;
-    transform: translateY(calc(50vh + 340px)) scale(.64) rotateZ(-12deg);
+    transform: scale(.2);
   }
 
-  18% {
-    opacity: .25;
-    transform: translateY(calc(32vh + 180px)) scale(.76) rotateZ(-7deg);
-  }
-
-  30% {
-    opacity: 1;
-    transform: translate(calc(0px - var(--emblem-target-x)),calc(0px - var(--emblem-target-y))) scale(1) rotateZ(0);
-  }
-
-  48% {
-    opacity: 1;
-    transform: translate(calc(0px - var(--emblem-target-x)),calc(0px - var(--emblem-target-y) - 24px)) scale(1.18) rotateZ(7deg);
+  20% {
+    transform: scale(.58);
   }
 
   58% {
-    opacity: 1;
-    transform: translate(calc(0px - var(--emblem-target-x)),calc(0px - var(--emblem-target-y) + 8px)) scale(1.11) rotateZ(-4deg);
+    transform: scale(var(--emblem-zoom));
   }
 
-  68% {
-    opacity: 1;
-    transform: translate(calc(0px - var(--emblem-target-x)),calc(0px - var(--emblem-target-y) - 10px)) scale(1.16) rotateZ(3deg);
+  78% {
+    transform: scale(1.12);
   }
 
-  76% {
-    opacity: 1;
-    transform: translate(calc(0px - var(--emblem-target-x)),calc(0px - var(--emblem-target-y) + 3px)) scale(1.12) rotateZ(-1deg);
-  }
+  100% { transform: scale(1); }
+}
 
-  88% {
-    opacity: 1;
-    transform: translate(0,0) scale(1.04) rotateZ(1deg);
-  }
+@keyframes emblemSolidify {
+  0%,72% { opacity: 0; }
+  100% { opacity: 1; }
+}
 
-  100% {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes particleFade {
+  0% { opacity: 0; }
+  10%,66% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes emblemSimpleFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes emblemBounce {
@@ -1546,41 +1563,23 @@ a {
     transform: translateY(0) scale(1);
   }
 
-  14% {
-    transform: translateY(-36px) scale(1.04);
+  12% {
+    transform: translateY(-34px) scale(1.035,1.025);
   }
 
-  25% {
-    transform: translateY(4px) scale(.99);
+  24% {
+    transform: translateY(2px) scale(1.075,.925);
   }
 
-  35% {
-    transform: translateY(-10px) scale(1.018);
+  30% {
+    transform: translateY(0) scale(.97,1.045);
   }
 
-  46% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes emblemMobileBounce {
-  0%,100% {
-    transform: translateY(0) scale(1);
+  43% {
+    transform: translateY(-12px) scale(1.015,1.01);
   }
 
-  14% {
-    transform: translateY(-8px) scale(1.01);
-  }
-
-  27% {
-    transform: translateY(1px) scale(.997);
-  }
-
-  39% {
-    transform: translateY(-3px) scale(1.004);
-  }
-
-  50% {
+  56% {
     transform: translateY(0) scale(1);
   }
 }
@@ -1638,13 +1637,18 @@ a {
   }
 
   .emblem-entrance {
-    right: 0;
+    right: 5%;
     z-index: 1;
-    opacity: .5;
+    opacity: 1;
   }
 
   .emblem-travel,.alchemy-emblem {
-    width: 460px;
+    width: 440px;
+    height: 420px;
+  }
+
+  .emblem-material {
+    --emblem-zoom: 1.06;
   }
 
   .hero-copy {
@@ -1721,21 +1725,21 @@ a {
   }
 
   .emblem-entrance {
-    right: -16%;
+    right: -7%;
     top: 180px;
     width: 600px;
     height: 650px;
     z-index: 1;
-    opacity: .5;
+    opacity: 1;
   }
 
   .emblem-travel,.alchemy-emblem {
-    width: 350px;
+    width: 410px;
+    height: 390px;
   }
 
-  .alchemy-emblem {
-    animation-name: emblemMobileBounce;
-    animation-duration: 5.2s;
+  .emblem-material {
+    --emblem-zoom: 1.12;
   }
 
   .hero-title {
@@ -1843,22 +1847,21 @@ a {
 
   .emblem-entrance {
     position: absolute;
-    right: -42%;
+    right: calc(44vw - 300px);
     top: 220px;
     width: 600px;
     height: 650px;
     z-index: 1;
-    opacity: .3;
+    opacity: 1;
   }
 
   .emblem-travel,.alchemy-emblem {
-    width: 280px;
-    height: 360px;
+    width: 300px;
+    height: 280px;
   }
 
-  .alchemy-emblem {
-    animation-name: emblemMobileBounce;
-    animation-duration: 5.2s;
+  .emblem-material {
+    --emblem-zoom: 1;
   }
 
   .hero-title {
@@ -1998,12 +2001,21 @@ a {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .emblem-ready .emblem-travel,.alchemy-emblem {
-    animation: none;
+  .emblem-ready .alchemy-emblem {
+    animation: none !important;
   }
 
-  .emblem-travel {
-    opacity: 1;
+  .emblem-particles {
+    display: none;
+  }
+
+  .emblem-ready .emblem-material {
+    animation: none;
     transform: none;
+  }
+
+  .emblem-ready .emblem-material img {
+    animation: emblemSimpleFade .6s ease both !important;
+    animation-duration: .6s !important;
   }
 }
