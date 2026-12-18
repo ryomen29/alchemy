@@ -50,37 +50,37 @@ const brands = ['JAVALAVA', 'HYDROBOOST', 'CALM FURRY FRIENDS', 'LYALL PROPERTY'
 const projects = [
   {
     name: 'JAVALAVA',
-    image: '/img/JAVALA.jpeg',
+    image: '/img/JV.jpeg',
     layoutId: 'partner-javalava',
     description: 'Java Lava is a premium cold-brew liqueur born from the volcanic soils where the finest coffee on earth is grown. Every bottle carries the warmth of the tropics — and a spark of creativity meant to flow into everything you make'
   },
   {
     name: 'HYDROBOOST',
-    image: '/img/HYDROBOOST.jpeg',
+    image: '/img/HB.jpeg',
     layoutId: 'partner-hydroboost',
     description: 'Lemon lime gummies packed with electrolytes and adaptogens — built for pre-workout, intra-session, and recovery when bottles and scoops slow you down'
   },
   {
     name: 'CALM FURRY FRIENDS',
-    image: '/img/CALM FURRY.jpeg',
+    image: '/img/CF.jpeg',
     layoutId: 'partner-calm-furry',
     description: "Helping all businesses in terms of planning, organizing, controlling and monitoring the organization's financial resources to achieve goals future."
   },
   {
     name: 'Lyall Property',
-    image: '/img/LYALL.jpeg',
+    image: '/img/LY.jpeg',
     layoutId: 'partner-lyall',
     description: 'For years, Lyall Property Care LLC has been the go to tree specialist in Woodstock and the surrounding Catskills region. Known for deep understanding of local arboriculture, a safety first approach, and immaculate cleanups, we treat every property like our own.'
   },
   {
     name: 'Obsidian',
-    image: '/img/OBSIDIAN.jpeg',
+    image: '/img/OBS.jpeg',
     layoutId: 'partner-obsidian',
     description: 'Moving beyond passive indexing. We capture alpha by mathematically pricing human emotion and structural market inefficiencies.'
   },
   {
     name: 'SERUM 77',
-    image: '/img/SERUM.jpeg',
+    image: '/img/SER.jpeg',
     layoutId: 'partner-serum',
     description: 'At Serum 72, we believe great skincare should be effective, simple, and science-backed. Formulated and manufactured by Native Ceuticals with high-quality ingredients — skincare you can trust, every day'
   }
