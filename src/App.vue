@@ -198,7 +198,8 @@ onBeforeUnmount(() => {
   <div class="site-shell" :class="{ 'emblem-ready': emblemReady }" :style="{ '--emblem-target-x': `${emblemTarget.x}px`, '--emblem-target-y': `${emblemTarget.y}px` }">
     <header class="site-header">
       <a class="brand header-brand" href="#home" aria-label="Alchemy Dev home" @click.prevent="scrollTo('#home')">
-        <img src="/img/logo.jpeg" alt="Alchemy Dev" width="345" height="70">
+        <img class="header-emblem" src="/img/emblem.png" alt="" width="600" height="483">
+        <img class="header-wordmark" src="/img/logo.jpeg" alt="Alchemy Dev" width="345" height="70">
       </a>
       <button class="menu-toggle" aria-label="Toggle navigation" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen"><span></span><span></span></button>
       <nav :class="{ open: menuOpen }">
